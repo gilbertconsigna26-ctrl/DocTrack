@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Tracking System</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=202612091259">
+  <link rel="icon" type="image/png" href="favicon.png?v=202612091259">
+  <link rel="apple-touch-icon" href="favicon.png?v=202612091259">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261125e">
+  <style>
+    .sidebar { position: fixed; inset: 0 auto 0 0; overflow-y: auto; }
+    .main-content { margin-left: 232px; }
+    body.sidebar-collapsed .main-content { margin-left: 0; }
+    @media (max-width: 700px) {
+      .main-content { margin-left: 0; }
+    }
+  </style>
+  <script src="lucide.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logos"><img class="brand-logo" src="SIMC.jpg" alt="SIMC logo"><img class="brand-logo" src="DOH_Logo.png" alt="DOH logo"></div>
+        <div><strong>DOCUMEN<span>T</span></strong><small>TRACKING SYSTEM</small></div>
+      </div>
+      <div class="profile">
+        <button type="button" class="avatar" id="profileAvatar" title="Change profile picture" aria-label="Change profile picture">GC</button>
+        <input type="file" id="profilePictureInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+        <div><strong>Gilbert Consigna</strong><span id="userOffice">ICT Office</span></div>
+      </div>
+      <nav>
+        <p class="nav-label">Modules</p>
+        <button class="nav-item active" data-view="Documents"><span class="nav-icon">▣</span>New Documents <b>1</b></button>
+        <button class="nav-item" data-view="Incoming"><span class="nav-icon tag">◆</span>Incoming <b class="yellow">1</b></button>
+        <button class="nav-item" data-view="Received"><span class="nav-icon tag">◆</span>Received <b class="green">2</b></button>
+        <button class="nav-item" data-view="Outgoing"><span class="nav-icon tag">◆</span>Outgoing <b class="blue">1</b></button>
+        <button class="nav-item" data-view="Complete"><span class="nav-icon tag">◆</span>Complete <b class="green">1</b></button>
+        <button class="nav-item" data-view="Logs"><span class="nav-icon logs">▤</span>Logs <b>4</b></button>
+        <button class="nav-item" data-view="Track"><span class="nav-icon search-icon">⌕</span>Track</button>
+        <p class="nav-label settings-label">Settings</p>
+        <button class="nav-item" id="changePasswordBtn"><span class="nav-icon">⚿</span>Change Password</button>
+        <button class="nav-item" id="logoutBtn"><span class="nav-icon">↪</span>Logout</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+        <div class="quick-actions" aria-label="Quick actions">
+          <button title="New document" id="quickNew">▣</button>
+          <button title="Tags" id="quickTags">◆</button>
+          <button title="Archive" id="quickArchive">▤</button>
+          <button title="Search" id="focusSearch">⌕</button>
+          <button title="Keys" id="quickKeys">⚿</button>
+          <button title="Sign out" id="quickLogout">↪</button>
+        </div>
+      </header>
+      <section class="page-heading">
+        <div><p class="eyebrow" id="dashboardLabel">Office User Dashboard</p><h1 id="pageTitle">Documents</h1><div class="notification-banner" id="incomingNotice" hidden>◆ <span id="incomingNoticeText"></span></div></div>
+        <div class="date-stamp" id="dateStamp"></div>
+      </section>
+      <section class="management-view" id="managementView" hidden>
+        <header class="management-page-heading"><h1 id="managementPageTitle">User Administration</h1><span id="managementPageBadge">Manage System Access &amp; Roles</span></header>
+        <div class="management-page-content">
+          <form class="management-panel" id="userForm" hidden>
+            <div class="management-panel-heading"><div><h2 id="userModalTitle">System Users Management</h2><p>Manage administrator and office user access permissions.</p></div><button type="button" class="management-add-btn" id="addUserButton">＋ Add New User</button></div>
+            <div class="management-toolbar"><label class="user-search"><span>⌕</span><input id="userSearch" type="search" placeholder="Search users"></label><label class="user-role-filter">Role<select id="userRoleFilter"><option value="">All roles</option><option value="administrator">Administrator</option><option value="user">Office User</option></select></label></div>
+            <div class="user-list" id="userList"></div>
+            <div class="user-table-footer"><span id="userResultSummary">Showing 0 users</span><div class="user-pagination" id="userPagination"></div></div>
+            <section class="user-editor" id="userEditor" hidden><h3 id="userFormTitle">Create office user</h3>
+              <div class="form-grid"><label>Full name<input name="fullName" required placeholder="Juan Dela Cruz"></label><label>Username<input name="username" required placeholder="juan"></label><label>Office / designation<select name="office" required><option value="">Select office</option></select></label><label>Role<select name="role"><option value="user">Office User</option><option value="administrator">Administrator</option></select></label><label class="full">Password<input name="password" type="password" minlength="6" placeholder="Required for new user; optional when editing"></label></div>
+              <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelUserEditor">Cancel</button><button class="save-btn" id="userSaveButton">Create user</button></div>
+            </section>
+          </form>
+          <form class="management-panel" id="officeForm" hidden>
+            <div class="management-panel-heading"><div><h2>System Offices Management</h2><p>Manage offices used by staff accounts and document routing.</p></div><button type="button" class="management-add-btn" id="addOfficeButton">＋ Add New Office</button></div>
+            <div class="office-list" id="officeList"></div>
+            <section class="user-editor" id="officeEditor" hidden><h3 id="officeFormTitle">Add office</h3>
+              <div class="form-grid single-column"><label>Office name<input name="officeName" required maxlength="120" placeholder="Enter office name"></label></div>
+              <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelOfficeEditor">Cancel</button><button class="save-btn" id="officeSaveButton">Add office</button></div>
+            </section>
+          </form>
+          <form class="management-panel" id="documentTypeForm" hidden>
+            <div class="management-panel-heading"><div><h2>Document Types Management</h2><p>Add, rename, or remove types used when creating documents.</p></div><button type="button" class="management-add-btn" id="addDocumentTypeButton">＋ Add New Type</button></div>
+            <div class="document-type-list" id="documentTypeList"></div>
+            <section class="user-editor" id="documentTypeEditor" hidden><h3>Add document type</h3>
+              <div class="form-grid single-column"><label>Document type name<input name="documentTypeName" required maxlength="80" placeholder="Enter document type"></label></div>
+              <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelDocumentTypeEditor">Cancel</button><button class="save-btn" id="documentTypeSaveButton">Add type</button></div>
+            </section>
+          </form>
+        </div>
+      </section>
+      <section class="content-card">
+        <div class="card-toolbar">
+          <span class="section-title">Records <span class="record-count" id="recordCount">0 documents</span></span>
+          <div class="toolbar-actions"><button class="text-btn" id="refreshBtn">↻ <span>Refresh</span></button><button class="text-btn primary" id="newDocBtn">＋ <span>New document</span></button></div>
+        </div>
+        <div class="track-panel" id="trackPanel" hidden><section class="track-widget"><h2><span class="track-widget-icon">⌕</span>Track Document</h2><form class="track-search-form" id="trackSearchForm"><span class="track-search-icon">▱</span><input id="barcodeInput" type="search" autocomplete="off" placeholder="Search by document number..." aria-label="Search by document number"><button type="submit" aria-label="Search document">⌕</button></form><div class="track-result-card" id="trackResultCard"><div class="track-scan-message" id="trackScanMessage">Enter a document number to see its tracking status.</div><div class="track-details" id="trackDetails" hidden></div></div></section></div>
+        <div class="table-controls" id="tableControls"><label>Show <select id="pageSize"><option>10</option><option>25</option><option>50</option></select> entries</label><label class="search-field">Search: <input id="searchInput" type="search" placeholder="Search records..."></label><label class="filter-field"><span class="filter-label"><strong>Month</strong></span><input id="monthFilter" class="mini-date-filter" type="date" value="" aria-label="Select month"></label><label class="filter-field"><span class="filter-label">Time</span><select id="timeFilter" class="mini-select-filter"><option value="">All times</option><option value="00:00-05:59">12:00 AM - 5:59 AM</option><option value="06:00-11:59">6:00 AM - 11:59 AM</option><option value="12:00-17:59">12:00 PM - 5:59 PM</option><option value="18:00-23:59">6:00 PM - 11:59 PM</option></select></label></div>
+        <div class="track-result" id="trackResult" hidden></div>
+        <div class="table-wrap" id="tableWrap">
+          <table><thead><tr><th data-sort="code">Code <span>↕</span></th><th data-sort="title">Subject <span>↕</span></th><th data-sort="content">Action <span>↕</span></th><th data-sort="type">Type <span>↕</span></th><th data-sort="created_at">Month <span>↕</span></th><th data-sort="created_at">Time <span>↕</span></th><th>Action</th></tr></thead><tbody id="recordsBody"></tbody></table>
+          <div class="empty-state" id="emptyState" hidden><div>⌕</div><strong>No records found</strong><span>Try a different search term.</span></div>
+        </div>
+        <div class="table-footer" id="tableFooter"><span id="recordSummary">Showing 1 to 1 of 1 entries</span><div class="pagination"><button disabled>Previous</button><button class="current">1</button><button disabled>Next</button></div></div>
+      </section>
+      <footer><span>Copyright © 2026. All Rights Reserved. <strong>Created by GILBERT B. CONSIGNA JR / ADMINISTRATIVE AIDE III / ICT Department </strong></span><span>Version 2.0</span></footer>
+    </main>
+    <section class="chat-panel" id="chatPanel" hidden aria-label="Personal Chat">
+      <header class="chat-widget-header"><div class="chat-widget-title"><i class="chat-title-icon" data-lucide="messages-square"></i><div><strong>Personal Chat</strong><small>Private messages with all active staff</small></div></div><button type="button" id="closeChatButton" class="chat-close-button" aria-label="Close chat">×</button></header>
+      <div class="chat-accounts-heading">Active accounts</div>
+      <div class="chat-contact-search"><i data-lucide="search"></i><input id="chatSearch" type="search" placeholder="Search staff by name or office" autocomplete="off"></div>
+      <aside class="chat-contacts" aria-label="Active staff" id="chatContacts"><div class="chat-empty">Loading staff...</div></aside>
+      <header class="chat-conversation-header" id="chatConversationHeader"><strong>Choose a colleague to start chatting</strong></header>
+      <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-empty">Your private conversation will appear here.</div></div>
+      <form class="chat-composer" id="chatForm"><label class="sr-only" for="chatMessageInput">Message</label><textarea id="chatMessageInput" name="message" rows="2" maxlength="2000" placeholder="Select a colleague first..." required disabled></textarea><button type="submit" id="sendChatButton" aria-label="Send message" title="Send message" disabled><i data-lucide="send"></i></button><small>Messages refresh automatically. Plain text only.</small></form>
+    </section>
+    <button type="button" id="chatLauncher" class="chat-launcher" aria-label="Open Personal Chat" title="Personal Chat" hidden><i data-lucide="messages-square"></i><b class="chat-unread-badge" hidden>0</b></button>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <form class="modal" id="documentForm">
+      <button type="button" class="close-btn" id="closeModal">×</button><p class="eyebrow">Records Office</p><h2>Add document</h2><p class="modal-copy">Create a new record for your document register.</p>
+      <div class="form-grid"><label>Document type<select name="type" id="documentTypeSelect" required><option>Purchase Request</option><option>Purchase Order</option><option>Reimbursement</option><option>Cash Advance</option><option>PPMP</option><option>Memorandum</option><option>Letter</option><option>Report</option></select></label><label class="full">Destination office<select name="targetOffice" id="targetOffice" required><option value="">Loading offices...</option></select><small>The selected office will receive this document in its Incoming dashboard.</small></label><label class="full">Subject<input name="title" required placeholder="Document subject"></label><label class="full">Action<input name="content" required placeholder="Brief action"></label><label class="full file-field">Attachment<input name="attachment" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.webp,.zip"><small>Optional. PDF, Office files, images, ZIP up to 10 MB.</small></label></div>
+      <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="save-btn" id="saveDocumentButton">Save document</button></div>
+    </form>
+  </div>
+  <div class="modal-backdrop" id="passwordBackdrop" hidden>
+    <form class="modal compact-modal" id="passwordForm">
+      <button type="button" class="close-btn" id="closePasswordModal">×</button><p class="eyebrow">Account settings</p><h2>Change password</h2><p class="modal-copy" id="passwordUserCopy">Set a new password for your account.</p>
+      <div class="form-grid single-column"><label>Current password<input name="currentPassword" type="password" required minlength="4"></label><label>New password<input name="newPassword" type="password" required minlength="6"></label><label>Confirm new password<input name="confirmPassword" type="password" required minlength="6"></label></div>
+      <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelPassword">Cancel</button><button class="save-btn">Update password</button></div>
+    </form>
+  </div>
+  <div class="modal-backdrop" id="cropBackdrop" hidden>
+    <section class="modal compact-modal crop-modal">
+      <button type="button" class="close-btn" id="closeCropModal">×</button>
+      <p class="eyebrow">Profile picture</p><h2>Crop picture</h2><p class="modal-copy">Adjust the zoom, then save the square crop.</p>
+      <canvas id="cropCanvas" width="1024" height="1024"></canvas>
+      <label class="crop-zoom">Zoom<input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+      <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelCrop">Cancel</button><button type="button" class="save-btn" id="saveCrop">Use picture</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="detailBackdrop" hidden>
+    <section class="modal compact-modal" id="detailModal"><button type="button" class="close-btn" id="closeDetailModal">×</button><p class="eyebrow">Document record</p><h2 id="detailTitle">Document details</h2><div class="detail-list" id="detailList"></div><label class="receive-remark" id="receiveRemarkField" hidden>Receiving remark / comment<textarea id="receiveRemark" rows="3" placeholder="Type your remark before receiving this document"></textarea></label><div class="forward-controls" id="forwardControls" hidden><label>Forward to<select id="forwardOffice"><option value="">Select destination office</option></select></label><label class="receive-remark">Remark / comment<textarea id="forwardRemark" rows="3" placeholder="Add a comment or remark before forwarding"></textarea></label><button type="button" class="secondary-btn" id="forwardButton">Forward document</button></div><div class="modal-actions"><button type="button" class="secondary-btn complete-button" id="completeButton" hidden>Complete document</button><button type="button" class="secondary-btn" id="receiveButton" hidden>Receive document</button><button type="button" class="secondary-btn" id="closeDetailButton">Close</button></div></section>
+  </div>
+  <div class="login-screen" id="loginScreen" hidden>
+    <div class="login-shell">
+      <section class="login-brand-panel" aria-label="Document Tracking System information">
+        <div class="login-brand-copy">
+          <p class="login-system-label">Records and Office Management</p>
+          <h1>Document Tracking<br>System (DTS)</h1>
+          <p>Track, route, receive, and complete official documents from one secure and connected system.</p>
+          <img class="login-dts-logo" src="DTS LOGO.png?v=202612091321" alt="DTS logo">
+        </div>
+        <div class="login-feature-grid">
+          <article><i data-lucide="file-stack"></i><div><strong>Document Register</strong><span>Create and monitor official records.</span></div></article>
+          <article><i data-lucide="route"></i><div><strong>Office Routing</strong><span>Forward documents to the right office.</span></div></article>
+          <article><i data-lucide="shield-check"></i><div><strong>Secure Access</strong><span>Role-based hospital account access.</span></div></article>
+        </div>
+        <div class="login-brand-footer"><span>DTS</span><small>Document Tracking System ·  SIMC</small></div>
+      </section>
+      <section class="login-form-panel">
+        <form class="login-card" id="loginForm" autocomplete="off">
+          <div class="login-logos"><img class="login-logo" src="SIMC.jpg?v=202612091312" alt="SIMC logo"><img class="login-logo" src="DOH_Logo.png?v=202612091312" alt="DOH logo"></div>
+          <div class="login-access-badge"><span></span> Secure document access</div>
+          <p class="login-eyebrow">WELCOME BACK</p>
+          <h2>Sign in to DTS</h2>
+          <p class="login-description">Use your system account to access document tracking.</p>
+          <label>Username<div class="login-input-wrap"><i data-lucide="user"></i><input name="username" required placeholder="Enter your username" autocomplete="off"></div></label>
+          <label>Password<div class="password-wrap login-input-wrap"><i class="login-field-icon" data-lucide="lock-keyhole"></i><input id="loginPassword" name="password" type="password" required placeholder="Enter your password" autocomplete="new-password"><button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" title="Show password"><i data-lucide="eye"></i></button></div></label>
+          <div class="login-error" id="loginError" role="alert" hidden></div>
+          <button class="save-btn"><i data-lucide="key-round"></i> Sign In</button>
+          <div class="login-security-note"><i data-lucide="lock-keyhole"></i><span>Access is monitored. Sign in only with your authorized hospital account and sign out before leaving shared workstations.</span></div>
+          <p class="login-footer-note">Use only your authorized hospital credentials. If you cannot sign in, please verify your account details with the system administrator.</p>
+        </form>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js?v=20261207chatsearch"></script>
+</body>
+</html>
