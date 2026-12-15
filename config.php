@@ -1,8 +1,31 @@
 <?php
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'doctrack';
-const DB_USER = 'root';
-const DB_PASS = '';
+$localConfigPath = __DIR__ . '/config.local.php';
+$localConfig = is_file($localConfigPath) ? require $localConfigPath : [];
+if (!is_array($localConfig)) {
+    throw new RuntimeException('config.local.php must return an array.');
+}
+
+function configuration_value($name, $localConfig, $default = null)
+{
+    $value = getenv($name);
+    if ($value !== false) {
+        return $value;
+    }
+    if (array_key_exists($name, $localConfig)) {
+        return (string)$localConfig[$name];
+    }
+    if ($default !== null) {
+        return $default;
+    }
+    throw new RuntimeException('Missing required configuration: ' . $name);
+}
+
+define('DB_HOST', configuration_value('DB_HOST', $localConfig));
+define('DB_NAME', configuration_value('DB_NAME', $localConfig));
+define('DB_USER', configuration_value('DB_USER', $localConfig));
+define('DB_PASS', configuration_value('DB_PASS', $localConfig));
+define('DB_PORT', configuration_value('DB_PORT', $localConfig, '3306'));
+define('INITIAL_ADMIN_PASSWORD', configuration_value('INITIAL_ADMIN_PASSWORD', $localConfig, ''));
 const DOCUMENT_TYPES = [
     'Purchase Request',
     'Purchase Order',
@@ -51,14 +74,10 @@ function db()
         return $pdo;
     }
 
-    $server = new PDO('mysql:host=' . DB_HOST . ';charset=utf8mb4', DB_USER, DB_PASS, [
+    $pdo = new PDO('mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-    $server->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-    $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     initialize_database($pdo);
     return $pdo;
@@ -209,8 +228,8 @@ function initialize_database($pdo)
     ) ENGINE=InnoDB");
 
     $user = $pdo->query("SELECT id FROM users WHERE username = 'gilbert' LIMIT 1")->fetchColumn();
-    if (!$user) {
-           $statement = $pdo->prepare('INSERT INTO users (username, password_hash, full_name, office, role) VALUES (?, ?, ?, ?, ?)');
-           $statement->execute(['gilbert', password_hash('gilbert123', PASSWORD_DEFAULT), 'Gilbert Consigna', 'ICT Office', 'administrator']);
+    if (!$user && INITIAL_ADMIN_PASSWORD !== '') {
+        $statement = $pdo->prepare('INSERT INTO users (username, password_hash, full_name, office, role) VALUES (?, ?, ?, ?, ?)');
+        $statement->execute(['gilbert', password_hash(INITIAL_ADMIN_PASSWORD, PASSWORD_DEFAULT), 'Gilbert Consigna', 'ICT Office', 'administrator']);
     }
 }
